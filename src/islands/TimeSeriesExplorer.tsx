@@ -11,7 +11,7 @@ const data = Array.from({ length: 90 }, (_, index) => {
   };
 });
 const money = (value: number) =>
-  `Rp ${new Intl.NumberFormat("id-ID").format(value)}`;
+  `${new Intl.NumberFormat("en-US").format(value)} credits`;
 const dateLabel = (date: Date) =>
   new Intl.DateTimeFormat("en-GB", {
     day: "numeric",
@@ -65,8 +65,8 @@ export default function TimeSeriesExplorer() {
   return (
     <div className="demo-layout time-series">
       <p className="field-help">
-        Fictional daily gold prices per gram, ending 14 Nov 2026. These values
-        are fixed sample data.
+        Fictional daily prices per unit, ending 14 Nov 2026. These values are
+        fixed sample data.
       </p>
       <label htmlFor={`${id}-scenario`}>
         Scenario
@@ -190,7 +190,7 @@ export default function TimeSeriesExplorer() {
             />
           </label>
           <p id={`${id}-help`} className="field-help">
-            Axis prices are in rupiah; m means million. Point or tap on the
+            Axis prices are in credits; m means million. Point or tap on the
             chart, or focus the date slider and use arrow keys. Home and End
             select the first and last dates.
           </p>
@@ -198,11 +198,11 @@ export default function TimeSeriesExplorer() {
             <h2>{dateLabel(selected.date)}</h2>
             <dl>
               <div>
-                <dt>Buy / gram</dt>
+                <dt>Buy / unit</dt>
                 <dd>{money(selected.buy)}</dd>
               </div>
               <div>
-                <dt>Sell / gram</dt>
+                <dt>Sell / unit</dt>
                 <dd>{money(selected.sell)}</dd>
               </div>
               <div>

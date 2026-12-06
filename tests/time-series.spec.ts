@@ -32,7 +32,7 @@ test("chart ranges, keyboard inspection, pointer inspection and state recovery",
   const box = (await chart.boundingBox())!;
   await page.mouse.move(box.x + box.width * 0.975, box.y + box.height / 2);
   await expect(status).toContainText("14 Nov 2026");
-  await expect(status).toContainText("Rp 1.237.440");
+  await expect(status).toContainText("1,237,440 credits");
   for (const [option, message] of [
     ["Loading prices", "Loading prices…"],
     ["No prices", "No prices for this range"],

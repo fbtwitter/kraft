@@ -4,24 +4,24 @@ import "../styles/linked-amounts.css";
 const prices = { buy: 1234567, sell: 1201234 };
 const wallet = 250000;
 const holding = 4321;
-const idr = (value: number) =>
-  `Rp ${new Intl.NumberFormat("id-ID").format(value)}`;
-const grams = (units: number) => (units / 10000).toFixed(4).replace(".", ",");
+const credits = (value: number) =>
+  `${new Intl.NumberFormat("en-US").format(value)} credits`;
+const quantity = (units: number) => (units / 10000).toFixed(4);
 
 export default function LinkedAmounts() {
   const id = useId();
   const [mode, setMode] = useState<"buy" | "sell">("buy");
-  const [source, setSource] = useState<"rupiah" | "grams">("rupiah");
+  const [source, setSource] = useState<"credits" | "quantity">("credits");
   const [raw, setRaw] = useState("100000");
   const price = prices[mode];
   const normalized = raw.replace(",", ".");
   const valid =
-    source === "rupiah"
+    source === "credits"
       ? /^\d{1,9}$/.test(raw)
       : /^\d{1,5}([.,]\d{0,4})?$/.test(raw);
-  // Integer ten-thousandths keep the displayed gold quantity and quote consistent.
+  // Integer ten-thousandths keep the displayed quantity and quote consistent.
   const units = valid
-    ? source === "grams"
+    ? source === "quantity"
       ? Math.round(Number(normalized) * 10000)
       : Math.floor((Number(raw) * 10000) / price)
     : 0;
@@ -34,17 +34,17 @@ export default function LinkedAmounts() {
   const error = !raw
     ? "Enter an amount in either field."
     : !valid
-      ? "Use whole rupiah or up to four decimal places for grams."
+      ? "Use whole credits or up to four decimal places for units."
       : units < 1
-        ? "The minimum quantity is 0,0001 g."
+        ? "The minimum quantity is 0.0001 units."
         : units > maxUnits ||
-            (source === "rupiah" && mode === "buy" && Number(raw) > wallet)
+            (source === "credits" && mode === "buy" && Number(raw) > wallet)
           ? mode === "buy"
             ? "This amount exceeds the sample wallet balance."
-            : "This amount exceeds the sample gold balance."
+            : "This amount exceeds the sample unit balance."
           : "";
 
-  function edit(field: "rupiah" | "grams", value: string) {
+  function edit(field: "credits" | "quantity", value: string) {
     setSource(field);
     setRaw(value);
   }
@@ -66,58 +66,62 @@ export default function LinkedAmounts() {
             aria-pressed={mode === value}
             onClick={() => setMode(value)}
           >
-            {value === "buy" ? "Buy gold" : "Sell gold"}
+            {value === "buy" ? "Buy units" : "Sell units"}
           </button>
         ))}
       </div>
       <dl className="amount-facts">
         <div>
-          <dt>Sample price / gram</dt>
-          <dd>{idr(price)}</dd>
+          <dt>Sample price / unit</dt>
+          <dd>{credits(price)}</dd>
         </div>
         <div>
-          <dt>{mode === "buy" ? "Sample wallet" : "Sample gold balance"}</dt>
-          <dd>{mode === "buy" ? idr(wallet) : `${grams(holding)} g`}</dd>
+          <dt>{mode === "buy" ? "Sample wallet" : "Sample unit balance"}</dt>
+          <dd>
+            {mode === "buy" ? credits(wallet) : `${quantity(holding)} units`}
+          </dd>
         </div>
       </dl>
       <div className="amount-fields">
-        <label htmlFor={`${id}-rupiah`}>
-          Rupiah (IDR)
+        <label htmlFor={`${id}-credits`}>
+          Credits
           <input
-            id={`${id}-rupiah`}
+            id={`${id}-credits`}
             inputMode="numeric"
             autoComplete="off"
             maxLength={12}
             value={
-              source === "rupiah" ? raw : valid && raw ? String(amount) : ""
+              source === "credits" ? raw : valid && raw ? String(amount) : ""
             }
-            onChange={(event) => edit("rupiah", event.target.value)}
+            onChange={(event) => edit("credits", event.target.value)}
             aria-invalid={!!error}
             aria-describedby={`${id}-help ${id}-status`}
           />
         </label>
-        <label htmlFor={`${id}-grams`}>
-          Gold (grams)
+        <label htmlFor={`${id}-quantity`}>
+          Units
           <input
-            id={`${id}-grams`}
+            id={`${id}-quantity`}
             inputMode="decimal"
             autoComplete="off"
             maxLength={12}
-            value={source === "grams" ? raw : valid && raw ? grams(units) : ""}
-            onChange={(event) => edit("grams", event.target.value)}
+            value={
+              source === "quantity" ? raw : valid && raw ? quantity(units) : ""
+            }
+            onChange={(event) => edit("quantity", event.target.value)}
             aria-invalid={!!error}
             aria-describedby={`${id}-help ${id}-status`}
           />
         </label>
       </div>
       <p id={`${id}-help`} className="field-help">
-        Use whole rupiah and up to four decimal places for grams (comma or dot).
-        Minimum: 0,0001 g.
+        Use whole credits and up to four decimal places for units (comma or
+        dot). Minimum: 0.0001 units.
       </p>
       <div className="amount-actions">
         <button
           className="btn ghost"
-          onClick={() => edit("grams", grams(maxUnits))}
+          onClick={() => edit("quantity", quantity(maxUnits))}
         >
           {mode === "buy" ? "Use maximum" : "Sell all"}
         </button>
@@ -125,7 +129,7 @@ export default function LinkedAmounts() {
           className="btn ghost"
           onClick={() => {
             setMode("buy");
-            edit("rupiah", "100000");
+            edit("credits", "100000");
           }}
         >
           Reset
@@ -138,19 +142,21 @@ export default function LinkedAmounts() {
           <>
             <p>
               {mode === "buy" ? "You would pay" : "You would receive"}{" "}
-              <strong>{idr(amount)}</strong> {mode === "buy" ? "for" : "from"}{" "}
-              <strong>{grams(units)} g</strong>.
+              <strong>{credits(amount)}</strong>{" "}
+              {mode === "buy" ? "for" : "from"}{" "}
+              <strong>{quantity(units)} units</strong>.
             </p>
             <p className="field-help">
               {mode === "buy" ? "Payment rounds up" : "Proceeds round down"} to
-              whole rupiah.{" "}
-              {source === "rupiah"
-                ? "Gold rounds down to four decimal places; the quote uses that quantity."
-                : "The quote uses the gold quantity you entered."}
+              whole credits.{" "}
+              {source === "credits"
+                ? "Units round down to four decimal places; the quote uses that quantity."
+                : "The quote uses the unit quantity you entered."}
             </p>
-            {source === "rupiah" && (
+            {source === "credits" && (
               <p className="field-help">
-                Difference from entered rupiah: {idr(Number(raw) - amount)}.
+                Difference from entered credits: {credits(Number(raw) - amount)}
+                .
               </p>
             )}
           </>
