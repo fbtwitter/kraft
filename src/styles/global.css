@@ -176,8 +176,8 @@ body {
     gap: 8px;
   }
   .hdr-btn {
-    width: 36px;
-    height: 36px;
+    width: 44px;
+    height: 44px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -650,7 +650,7 @@ svg.lucide {
 }
 .experiment-stage :is(button, input, select, textarea):focus-visible {
   outline: 2px solid var(--accent);
-  outline-offset: 3px;
+  outline-offset: 5px;
 }
 .experiment-stage .btn {
   min-height: 44px;

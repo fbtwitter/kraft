@@ -19,7 +19,7 @@
 .select-trigger:focus-visible,
 .select-trigger[data-state="open"] {
   outline: 2px solid var(--accent, #80d9ad);
-  outline-offset: 3px;
+  outline-offset: 5px;
 }
 .select-trigger[data-disabled] {
   opacity: 0.5;

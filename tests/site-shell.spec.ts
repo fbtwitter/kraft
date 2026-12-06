@@ -50,36 +50,61 @@ test("shell navigation, collection headings and related experiments", async ({
   );
 });
 
-test("hero motion pauses offscreen and follows live motion preferences", async ({
+test("hero leads to the live featured demo and the page links feedback and categories", async ({
   page,
 }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
-  const hero = page.locator(".lab-hero");
-  const fragment = page.locator(".code-fragment").first();
-  await expect(hero).not.toHaveAttribute("data-motion-paused");
-  await page.mouse.move(300, 250);
-  await expect
-    .poll(() =>
-      fragment.evaluate((el) => el.style.getPropertyValue("--pull-x")),
-    )
-    .not.toBe("");
-  await page.locator(".catalog-section").scrollIntoViewIfNeeded();
-  await expect(hero).toHaveAttribute("data-motion-paused");
-  const position = await fragment.getAttribute("style");
-  await page.waitForTimeout(100);
-  await expect(fragment).toHaveAttribute("style", position!);
-  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
-  await expect(hero).not.toHaveAttribute("data-motion-paused");
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await expect(hero).toHaveAttribute("data-motion-paused");
-  await expect
-    .poll(() =>
-      fragment.evaluate((el) => el.style.getPropertyValue("--pull-x")),
-    )
-    .toBe("0px");
-  await page.emulateMedia({ reducedMotion: "no-preference" });
-  await expect(hero).not.toHaveAttribute("data-motion-paused");
-  await page.goto("/experiments");
-  await page.getByRole("link", { name: "kraft", exact: true }).first().click();
-  await expect(hero).not.toHaveAttribute("data-motion-paused");
+  const play = page.locator(".hero-actions .btn.primary");
+  await expect(play).toContainText("Try Grouped Activity History");
+  await expect(play).toHaveAttribute("href", "#experiments");
+  await expect(page.locator(".hero-actions .btn")).toHaveCount(1);
+  const stage = page.locator(".featured-stage");
+  await expect(page.locator(".stage-caption")).toContainText("Live demo");
+  await expect(stage.locator("astro-island")).toBeVisible();
+  await expect(stage.getByRole("button").first()).toBeEnabled();
+  await expect(page.locator(".featured-details")).toHaveCount(0);
+  await expect(page.locator(".featured-hints li")).toHaveCount(3);
+  const demoTop = await stage.evaluate((el) => el.getBoundingClientRect().top);
+  expect(demoTop).toBeLessThan(900);
+  const feedback = page.getByRole("link", { name: /Give feedback on GitHub/ });
+  const href = (await feedback.getAttribute("href"))!;
+  expect(href).toContain("https://github.com/fbtwitter/kraft/issues/new");
+  expect(decodeURIComponent(href)).toContain(
+    "Feedback: Grouped Activity History",
+  );
+  const categories = page.locator(".catalog-categories a");
+  expect(await categories.count()).toBeGreaterThan(1);
+  await categories.first().click();
+  await expect(page).toHaveURL(/\/experiments\?category=/);
+});
+
+test("mobile shows the demo before its links and keeps category browsing", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await expect(page.locator(".code-fragment")).toHaveCount(0);
+  const order = await page.evaluate(() => {
+    const top = (selector: string) =>
+      document.querySelector(selector)!.getBoundingClientRect().top;
+    return {
+      demo: top(".featured-demo"),
+      links: top(".featured-links"),
+    };
+  });
+  expect(order.demo).toBeLessThan(order.links);
+  await expect(page.locator(".catalog-categories a").first()).toBeVisible();
+  await page.keyboard.press("Tab");
+  const skip = page.getByRole("link", { name: "Skip live demo" });
+  await expect(skip).toHaveAttribute("href", "#more-title");
+});
+
+test("homepage scrolls natively without a wheel hijack", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 500 });
+  await page.goto("/");
+  await page.mouse.move(600, 300);
+  await page.mouse.wheel(0, 40);
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0);
+  expect(await page.evaluate(() => scrollY)).toBeLessThan(200);
 });

@@ -3,6 +3,7 @@ import BaseLayout from "./BaseLayout.astro";
 import { Icon } from "astro-icon/components";
 import { getCollection } from "astro:content";
 import { createExperimentCatalog } from "../lib/experiment-catalog";
+import { buildFeedbackUrl } from "../lib/feedback-url";
 
 interface Props {
   title: string;
@@ -28,7 +29,7 @@ const {
 const related = createExperimentCatalog(
   await getCollection("experiments"),
 ).relatedTo(slug);
-const feedbackUrl = `https://github.com/${githubRepo}/issues/new?title=${encodeURIComponent(`Feedback: ${title}`)}&body=${encodeURIComponent(`**Experiment:** [${title}](${new URL(`/experiments/${slug}`, Astro.site).href})\n\n**My feedback:**\n`)}`;
+const feedbackUrl = buildFeedbackUrl(title, slug, Astro.site, githubRepo);
 ---
 
 <BaseLayout

@@ -41,7 +41,6 @@
   }
   button,
   .btn,
-  .scroll-cue,
   summary {
     transition:
       color var(--motion-fast) ease,
@@ -52,8 +51,7 @@
   button:not([role="combobox"]):not(:disabled):not(
       [aria-disabled="true"]
     ):active,
-  .btn:not(:disabled):not([aria-disabled="true"]):active,
-  .scroll-cue:active {
+  .btn:not(:disabled):not([aria-disabled="true"]):active {
     scale: 0.98;
   }
   input,
@@ -100,9 +98,6 @@
   }
   details[open] > :not(summary) {
     animation: kraft-detail-in var(--motion-normal) ease;
-  }
-  .scroll-cue svg {
-    animation: kraft-scroll-hint 1.8s ease-in-out 2;
   }
   #homepage-sections .meta {
     transition: color var(--motion-normal) ease;
@@ -165,15 +160,6 @@
     }
     to {
       opacity: 1;
-    }
-  }
-  @keyframes kraft-scroll-hint {
-    0%,
-    100% {
-      translate: 0 0;
-    }
-    50% {
-      translate: 0 4px;
     }
   }
 }

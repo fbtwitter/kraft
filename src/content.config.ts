@@ -15,6 +15,7 @@ const experiments = defineCollection({
       "Lists & planning",
     ]),
     tags: z.array(z.string()).default([]),
+    hints: z.array(z.string()).max(3).default([]),
     publishedAt: z.coerce.date(),
     draft: z.boolean().default(false),
     featured: z.boolean().default(false),

@@ -30,8 +30,7 @@ test("homepage highlights the visible section using document scroll", async ({
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   await expect(page.locator(".lab-hero")).toHaveAttribute("data-active", "");
-  await page.mouse.move(600, 400);
-  await page.mouse.wheel(0, 120);
+  await page.locator("#experiments").scrollIntoViewIfNeeded();
   await expect(page.locator("#experiments")).toHaveAttribute("data-active", "");
   await expect(page.locator(".shell > .ftr")).toHaveCount(1);
 });

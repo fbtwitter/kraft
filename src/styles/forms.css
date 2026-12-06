@@ -71,7 +71,7 @@ textarea::placeholder {
 }
 :is(input, select, textarea):focus-visible {
   outline: 2px solid var(--accent, #80d9ad);
-  outline-offset: 3px;
+  outline-offset: 5px;
 }
 :is(input, select, textarea):disabled {
   opacity: 0.5;
@@ -91,7 +91,7 @@ textarea[aria-invalid="true"] {
 input[type="file"]:focus-visible + span,
 label:has(input[type="file"]:focus-visible) {
   outline: 2px solid var(--accent, #80d9ad);
-  outline-offset: 3px;
+  outline-offset: 5px;
 }
 @media (hover: hover) {
   :is(input, select, textarea):not(:disabled):not(:focus-visible):hover {
