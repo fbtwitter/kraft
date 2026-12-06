@@ -4,6 +4,7 @@ test("activity history groups, filters, reveals receipts and recovers from empty
   page,
 }) => {
   await page.goto("/experiments/activity-history/island");
+  await expect(page.locator("astro-island[ssr]")).toHaveCount(0);
   const status = page.getByRole("status");
   await expect(status).toHaveText("5 transactions across 3 dates");
   await expect(page.locator("section > h2")).toHaveText([
@@ -18,7 +19,7 @@ test("activity history groups, filters, reveals receipts and recovers from empty
     first.getByRole("heading", { name: "Sample receipt" }),
   ).toBeVisible();
   await expect(first).toContainText("SAMPLE-105");
-  await expect(first).toContainText("Rp 100.000");
+  await expect(first).toContainText("$100.00");
   await page.getByRole("button", { name: "Sales", exact: true }).click();
   await expect(status).toHaveText("2 transactions across 2 dates");
   await expect(page.locator("summary")).toHaveCount(2);
@@ -31,7 +32,7 @@ test("activity history groups, filters, reveals receipts and recovers from empty
   const failed = page.locator("details").filter({ hasText: "SAMPLE-103" });
   await failed.locator("summary").click();
   await expect(failed).toContainText("Attempted amount");
-  await expect(failed).toContainText("No money or gold moved");
+  await expect(failed).toContainText("No money or items moved");
   for (const width of [320, 390, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     expect(

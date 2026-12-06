@@ -95,3 +95,15 @@
     grid-template-columns: 1fr;
   }
 }
+.activity-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.activity-status[data-failed] {
+  color: var(--ink);
+  font-weight: 500;
+}
+.activity-status[data-failed] svg {
+  color: #c86464;
+}

@@ -1,3 +1,4 @@
+import { Check, X } from "lucide-react";
 import { useId, useState } from "react";
 import SelectField from "./SelectField";
 import "../styles/activity-history.css";
@@ -8,8 +9,8 @@ const transactions = [
     date: "2026-11-14",
     time: "14:35",
     type: "purchase",
-    units: 800,
-    price: 1250000,
+    units: 8,
+    price: 1250,
     failed: false,
   },
   {
@@ -17,8 +18,8 @@ const transactions = [
     date: "2026-11-14",
     time: "09:10",
     type: "sale",
-    units: 400,
-    price: 1200000,
+    units: 4,
+    price: 1200,
     failed: false,
   },
   {
@@ -26,8 +27,8 @@ const transactions = [
     date: "2026-11-13",
     time: "16:20",
     type: "purchase",
-    units: 2000,
-    price: 1250000,
+    units: 20,
+    price: 1250,
     failed: true,
   },
   {
@@ -35,8 +36,8 @@ const transactions = [
     date: "2026-11-13",
     time: "10:05",
     type: "purchase",
-    units: 1000,
-    price: 1240000,
+    units: 10,
+    price: 1240,
     failed: false,
   },
   {
@@ -44,15 +45,17 @@ const transactions = [
     date: "2026-11-10",
     time: "11:45",
     type: "sale",
-    units: 500,
-    price: 1200000,
+    units: 5,
+    price: 1200,
     failed: false,
   },
 ] as const;
-const money = (amount: number) =>
-  `Rp ${new Intl.NumberFormat("id-ID").format(amount)}`;
-const gold = (units: number) =>
-  `${(units / 10000).toFixed(4).replace(".", ",")} g`;
+const money = (cents: number) =>
+  new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(
+    cents / 100,
+  );
+const quantity = (units: number) =>
+  `${units} ${units === 1 ? "unit" : "units"}`;
 const dateLabel = (date: string) =>
   new Intl.DateTimeFormat("en-GB", {
     day: "numeric",
@@ -75,8 +78,8 @@ export default function ActivityHistory() {
   return (
     <div className="demo-layout activity-history">
       <p className="field-help">
-        Fictional gold transactions, newest first. Dates, times (WIB) and
-        amounts are fixed sample data.
+        Fictional transactions, newest first. Dates, times (UTC) and amounts are
+        fixed sample data.
       </p>
       <label htmlFor={`${id}-scenario`}>
         Scenario
@@ -162,7 +165,7 @@ export default function ActivityHistory() {
                     {visible
                       .filter((item) => item.date === date)
                       .map((item) => {
-                        const amount = (item.units * item.price) / 10000;
+                        const amount = item.units * item.price;
                         return (
                           <li key={item.id}>
                             <details className="activity-receipt">
@@ -171,17 +174,27 @@ export default function ActivityHistory() {
                                   <span>
                                     <strong>
                                       {item.type === "purchase"
-                                        ? "Gold purchase"
-                                        : "Gold sale"}
+                                        ? "Item purchase"
+                                        : "Item sale"}
                                     </strong>
                                     <small>
-                                      {item.time} WIB ·{" "}
-                                      {item.failed ? "Failed" : "Completed"}
+                                      {item.time} UTC ·{" "}
+                                      <span
+                                        className="activity-status"
+                                        data-failed={item.failed || undefined}
+                                      >
+                                        {item.failed ? (
+                                          <X size={12} aria-hidden="true" />
+                                        ) : (
+                                          <Check size={12} aria-hidden="true" />
+                                        )}
+                                        {item.failed ? "Failed" : "Completed"}
+                                      </span>
                                     </small>
                                   </span>
                                   <span className="activity-amount">
                                     {money(amount)}
-                                    <small>{gold(item.units)}</small>
+                                    <small>{quantity(item.units)}</small>
                                   </span>
                                 </span>
                               </summary>
@@ -199,12 +212,12 @@ export default function ActivityHistory() {
                                     </dd>
                                   </div>
                                   <div>
-                                    <dt>Price / gram</dt>
+                                    <dt>Price / unit</dt>
                                     <dd>{money(item.price)}</dd>
                                   </div>
                                   <div>
                                     <dt>Quantity</dt>
-                                    <dd>{gold(item.units)}</dd>
+                                    <dd>{quantity(item.units)}</dd>
                                   </div>
                                   <div>
                                     <dt>
@@ -223,7 +236,7 @@ export default function ActivityHistory() {
                                 </dl>
                                 <p className="field-help">
                                   {item.failed
-                                    ? "Insufficient sample wallet balance. No money or gold moved; the amount above was only attempted."
+                                    ? "Insufficient sample balance. No money or items moved; the amount above was only attempted."
                                     : `Sample ${item.type === "purchase" ? "purchase" : "sale"} completed. This receipt is fictional.`}
                                 </p>
                               </div>
