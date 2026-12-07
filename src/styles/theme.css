@@ -1,5 +1,5 @@
 :root {
-  --font-display: var(--font-body);
+  --font-display: var(--font-lab, var(--font-body));
   --bg: #0a0c0e;
   --bg-2: #101316;
   --surface: #14181c;
@@ -9,9 +9,19 @@
   --rule: #293037;
   --accent: #80d9ad;
   --accent-soft: #80d9ad18;
+  --field: #80d9ad;
+  --on-field: #0a0c0e;
+  --band: #f3f4ef;
+  --hairline: #56606a;
+  --paper-a: #80d9ad;
+  --paper-a-ink: #0a0c0e;
+  --paper-b: #f3f4ef;
+  --paper-b-ink: #0a0c0e;
+  --paper-c: #293037;
+  --paper-c-ink: #f3f4ef;
   --selection: #80d9ad35;
-  --display-weight: 500;
-  --display-letter: -0.055em;
+  --display-weight: 800;
+  --display-letter: -0.035em;
   --display-italic: normal;
   --radius: 10px;
   --max-w: 1280px;
@@ -28,6 +38,16 @@ html[data-mode="light"] {
   --rule: #d8ded8;
   --accent: #216449;
   --accent-soft: #21644910;
+  --field: #216449;
+  --on-field: #f7f8f5;
+  --band: #0a0c0e;
+  --hairline: #b3bab5;
+  --paper-a: #216449;
+  --paper-a-ink: #f7f8f5;
+  --paper-b: #0a0c0e;
+  --paper-b-ink: #f7f8f5;
+  --paper-c: #d8ded8;
+  --paper-c-ink: #0a0c0e;
   --selection: #21644928;
 }
 

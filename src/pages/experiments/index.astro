@@ -1,6 +1,9 @@
 ---
 import { Icon } from "astro-icon/components";
 import CollectionFilters from "../../components/CollectionFilters.astro";
+import LabBand from "../../components/LabBand.astro";
+import RingMark from "../../components/RingMark.astro";
+import { paperIndex } from "../../lib/paper";
 import { getCollection } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { createExperimentCatalog } from "../../lib/experiment-catalog";
@@ -13,21 +16,21 @@ const { experiments, categories } = createExperimentCatalog(
   title="Experiments"
   description="Browse Kraft’s live experiments in interfaces and interaction."
 >
+  <LabBand>
+    <h1 class="display">Experiments</h1>
+    <p class="muted">
+      Small ideas you can try. Pick an experiment and see how it works.
+    </p>
+  </LabBand>
   <div class="wrap listing">
-    <header>
-      <p class="meta">Kraft / the collection</p>
-      <h1 class="display">Experiments</h1>
-      <p class="muted">
-        Small ideas you can try. Pick an experiment and see how it works.
-      </p>
-    </header>
     <CollectionFilters categories={categories} />
     <p class="meta filter-count" role="status" id="experiment-results">
       {experiments.length} experiments
     </p>
-    <p id="experiment-empty" class="muted" hidden>
-      No experiments match. Try another word or clear your filters.
-    </p>
+    <div id="experiment-empty" class="muted" hidden>
+      <p>No experiments match. Try another word or clear your filters.</p>
+      <a class="btn" href="/experiments">Clear filters</a>
+    </div>
     {
       categories.map((category) => (
         <section class="category-group" aria-label={category}>
@@ -38,18 +41,20 @@ const { experiments, categories } = createExperimentCatalog(
               .map((exp) => (
                 <a
                   class="listing-card"
+                  data-paper={paperIndex(exp.id)}
                   href={`/experiments/${exp.id}`}
                   data-search={`${exp.data.title} ${exp.data.description} ${exp.data.tags.join(" ")}`.toLowerCase()}
                   data-tags={exp.data.tags.join(" ")}
                   data-category={exp.data.category}
                 >
+                  <RingMark variant={exp.data.title.length} />
                   <div class="listing-copy">
                     <h3>{exp.data.title}</h3>
                     <p class="muted">{exp.data.description}</p>
                     <span class="action">
                       Try experiment{" "}
                       <Icon
-                        name="lucide:arrow-up-right"
+                        name="lucide:arrow-right"
                         size={16}
                         aria-hidden="true"
                       />
@@ -72,22 +77,22 @@ const { experiments, categories } = createExperimentCatalog(
   }
   .category-heading {
     margin: 0 0 20px;
-    font-size: 1.25rem;
+    font-family: var(--font-lab, var(--font-body));
+    font-size: 1.75rem;
+    font-weight: 800;
+    letter-spacing: -0.035em;
   }
   .listing-card[hidden],
   [hidden] {
     display: none !important;
   }
   .listing {
-    padding-block: 64px 96px;
-  }
-  header {
-    max-width: 680px;
-    margin-bottom: 48px;
+    padding-block: 40px 96px;
   }
   h1 {
     font-size: clamp(2.75rem, 6vw, 4.5rem);
-    margin: 16px 0 24px;
+    line-height: 1;
+    margin: 0;
   }
   .listing-grid {
     display: grid;
@@ -95,16 +100,41 @@ const { experiments, categories } = createExperimentCatalog(
     gap: 24px;
   }
   .listing-card {
-    min-height: 220px;
-    border: 1px solid var(--rule);
+    --paper: var(--paper-a);
+    --paper-ink: var(--paper-a-ink);
+    position: relative;
+    min-height: 0;
+    border: 3px solid var(--ink);
     border-radius: 10px;
     overflow: hidden;
-    background: var(--surface);
+    background: var(--paper);
+    color: var(--paper-ink);
     display: flex;
     flex-direction: column;
+    --ring-outer: var(--paper-ink);
+    --ring-inner: var(--paper);
   }
-  .listing-card:hover {
-    border-color: var(--accent);
+  .listing-card[data-paper="1"] {
+    --paper: var(--paper-b);
+    --paper-ink: var(--paper-b-ink);
+  }
+  .listing-card[data-paper="2"] {
+    --paper: var(--paper-c);
+    --paper-ink: var(--paper-c-ink);
+  }
+  .listing-card:focus-visible {
+    outline-color: var(--ink);
+  }
+  .listing-card > :global(svg) {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    width: 56px;
+    height: 56px;
+  }
+  .listing-card .muted,
+  .listing-card .action {
+    color: inherit;
   }
   img {
     width: 100%;
@@ -126,14 +156,17 @@ const { experiments, categories } = createExperimentCatalog(
     gap: 8px;
   }
   .listing-copy h3 {
+    font-family: var(--font-lab, var(--font-body));
     font-size: 1.5rem;
-    font-weight: 500;
+    font-weight: 800;
     margin: 0 0 12px;
+    padding-right: 64px;
     letter-spacing: -0.035em;
   }
   .listing-copy p {
     margin: 0 0 24px;
     line-height: 1.75;
+    text-wrap: pretty;
   }
   .action {
     color: var(--accent);

@@ -15,6 +15,7 @@ interface Props {
   canonical?: string;
   tags?: string[];
   includeOutfitFont?: boolean;
+  includeLabFont?: boolean;
 }
 
 const {
@@ -25,6 +26,7 @@ const {
   canonical,
   tags = [],
   includeOutfitFont = false,
+  includeLabFont = true,
 } = Astro.props;
 
 const SITE = Astro.site!;
@@ -98,6 +100,7 @@ const jsonLd = {
     <Font cssVariable="--font-body" preload />
     <Font cssVariable="--font-mono" preload />
     {includeOutfitFont && <Font cssVariable="--font-outfit" preload />}
+    {includeLabFont && <Font cssVariable="--font-lab" preload />}
     <ClientRouter />
 
     <LabAppearance />
@@ -110,7 +113,11 @@ const jsonLd = {
       <!-- Flat top bar header -->
       <header class="hdr">
         <div class="hdr-inner">
-          <a href="/" class="hdr-brand">
+          <a
+            href="/"
+            class="hdr-brand"
+            aria-current={isActive("/") ? "page" : undefined}
+          >
             <img
               class="brand-mark"
               src="/kraft-mark.png"
@@ -174,14 +181,22 @@ const jsonLd = {
                 title="GitHub"
                 target="_blank"
                 rel="noopener noreferrer"
-                ><Icon name="lucide:github" size={20} aria-hidden="true" /></a
+                ><Icon
+                  name="lucide:github"
+                  size={20}
+                  aria-hidden="true"
+                />GitHub</a
               ><a
                 href={PERSONAL_SITE_URL}
                 aria-label="rzaugusdi — Personal site"
                 title="rzaugusdi — Personal site"
                 target="_blank"
                 rel="noopener noreferrer"
-                ><Icon name="lucide:globe" size={20} aria-hidden="true" /></a
+                ><Icon
+                  name="lucide:globe"
+                  size={20}
+                  aria-hidden="true"
+                />Personal site</a
               >
             </nav>
           </div>

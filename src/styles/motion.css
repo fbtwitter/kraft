@@ -11,9 +11,6 @@
 .collection-filters button:disabled {
   opacity: 0.45;
 }
-:is(.listing-card, .experiment-card):focus-visible {
-  border-color: var(--accent);
-}
 :is(.hdr-nav a, .back-link, .collection-link):focus-visible {
   color: var(--accent);
   text-decoration: underline;
@@ -90,22 +87,13 @@
   .back-link:focus-visible svg {
     translate: -2px 0;
   }
-  .hero-copy {
-    animation: kraft-enter 280ms var(--motion-ease) both;
-  }
   #mode-toggle svg {
     animation: kraft-theme-in var(--motion-normal) ease-out;
   }
   details[open] > :not(summary) {
     animation: kraft-detail-in var(--motion-normal) ease;
   }
-  #homepage-sections .meta {
-    transition: color var(--motion-normal) ease;
-  }
   @media (hover: hover) and (pointer: fine) {
-    :is(.listing-card, .experiment-card):hover {
-      border-color: var(--accent);
-    }
     :is(.hdr-nav a, .back-link, .collection-link):hover {
       color: var(--accent);
       text-decoration: underline;

@@ -67,6 +67,15 @@ export default defineConfig({
       fallbacks: ["Arial", "sans-serif"],
       optimizedFallbacks: true,
     },
+    {
+      name: "Bricolage Grotesque",
+      cssVariable: "--font-lab",
+      provider: fontProviders.google(),
+      weights: ["600 800"],
+      styles: ["normal"],
+      fallbacks: ["system-ui", "sans-serif"],
+      optimizedFallbacks: true,
+    },
   ],
   vite: {
     plugins: [tailwindcss()],

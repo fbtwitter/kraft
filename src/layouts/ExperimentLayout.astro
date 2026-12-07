@@ -4,6 +4,9 @@ import { Icon } from "astro-icon/components";
 import { getCollection } from "astro:content";
 import { createExperimentCatalog } from "../lib/experiment-catalog";
 import { buildFeedbackUrl } from "../lib/feedback-url";
+import LabBand from "../components/LabBand.astro";
+import RingMark from "../components/RingMark.astro";
+import { paperIndex } from "../lib/paper";
 
 interface Props {
   title: string;
@@ -39,41 +42,32 @@ const feedbackUrl = buildFeedbackUrl(title, slug, Astro.site, githubRepo);
   tags={tags}
   includeOutfitFont={slug === "qr-code-card"}
 >
-  <div class="wrap experiment-page pt-8 pb-12 sm:pt-10 sm:pb-16 md:pt-14">
+  <LabBand>
     <a href="/experiments" class="back-link">
       <Icon name="lucide:arrow-left" size={14} aria-hidden="true" />
       all experiments
     </a>
-
-    <div class="pb-8 sm:pb-10">
-      <header>
-        <div class="mb-4 flex flex-wrap items-center gap-3">
-          <span class="meta">kraft / experiment</span>
-          <a
-            class="chip"
-            href={`/experiments?category=${encodeURIComponent(category)}`}
-            >{category}</a
-          >
-        </div>
-        <h1
-          class="display mb-4 text-[clamp(2.5rem,7vw,4.5rem)] leading-[1.02] tracking-[-0.04em]"
-        >
-          {title}
-        </h1>
-        <p class="muted max-w-2xl text-base leading-relaxed sm:text-lg">
-          {description}
-        </p>
-      </header>
-    </div>
-
+    <header class="grid justify-items-start gap-4">
+      <h1
+        class="display text-[clamp(2.5rem,7vw,4.5rem)] leading-[1.02] tracking-[-0.035em]"
+      >
+        {title}
+      </h1>
+      <p class="muted max-w-2xl text-base leading-relaxed sm:text-lg">
+        {description}
+      </p>
+      <a
+        class="inline-flex min-h-[44px] items-center font-bold underline underline-offset-4"
+        href={`/experiments?category=${encodeURIComponent(category)}`}
+        >{category}</a
+      >
+    </header>
+  </LabBand>
+  <div class="wrap experiment-page pt-10 pb-12 sm:pb-16 md:pt-12">
     <nav
       class="mb-10 flex flex-wrap gap-2 border-y border-rule py-3 sm:mb-12"
       aria-label="Experiment actions"
     >
-      <a href="#experiment" class="btn primary">
-        Try in page
-        <Icon name="lucide:arrow-down" size={16} aria-hidden="true" />
-      </a>
       <a
         href={standaloneUrl}
         target="_blank"
@@ -112,12 +106,7 @@ const feedbackUrl = buildFeedbackUrl(title, slug, Astro.site, githubRepo);
       class="scroll-mt-20"
       aria-labelledby="experiment-heading"
     >
-      <div class="mb-3 flex flex-wrap items-baseline justify-between gap-3">
-        <h2 id="experiment-heading" class="display text-2xl sm:text-3xl">
-          Try the experiment
-        </h2>
-        <span class="meta">Interactive preview</span>
-      </div>
+      <h2 id="experiment-heading" class="sr-only">Try the experiment</h2>
       <div class="experiment-stage">
         <slot />
       </div>
@@ -132,24 +121,16 @@ const feedbackUrl = buildFeedbackUrl(title, slug, Astro.site, githubRepo);
             More in {category}
           </h2>
           <ul class="mt-6 grid gap-6 sm:grid-cols-2">
-            {related.map((experiment) => (
+            {related.map((experiment, index) => (
               <li>
                 <a
                   href={`/experiments/${experiment.id}`}
-                  class="block rounded-lg border border-rule p-5 hover:border-accent"
+                  class="paper-card"
+                  data-paper={paperIndex(experiment.id)}
                 >
-                  <h3 class="mb-2 text-lg font-medium">
-                    {experiment.data.title}
-                  </h3>
-                  <p class="muted text-sm">{experiment.data.description}</p>
-                  <span class="mt-4 inline-flex items-center gap-2 text-sm text-accent">
-                    Try experiment{" "}
-                    <Icon
-                      name="lucide:arrow-right"
-                      size={16}
-                      aria-hidden="true"
-                    />
-                  </span>
+                  <RingMark variant={index + 1} />
+                  <h3>{experiment.data.title}</h3>
+                  <p>{experiment.data.description}</p>
                 </a>
               </li>
             ))}

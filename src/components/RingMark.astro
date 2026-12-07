@@ -1,0 +1,29 @@
+---
+interface Props {
+  variant?: number;
+}
+const sets = [
+  [46, 34, 22, 10],
+  [46, 37, 28, 19, 10],
+  [46, 30, 14],
+  [46, 38, 30, 22, 14, 6],
+];
+const radii = sets[(Astro.props.variant ?? 0) % sets.length]!;
+---
+
+<svg viewBox="-50 -50 100 100" aria-hidden="true" focusable="false">
+  {
+    radii.map((radius, index) => (
+      <circle class={index % 2 === 0 ? "outer" : "inner"} r={radius} />
+    ))
+  }
+</svg>
+
+<style>
+  .outer {
+    fill: var(--ring-outer, currentColor);
+  }
+  .inner {
+    fill: var(--ring-inner, transparent);
+  }
+</style>

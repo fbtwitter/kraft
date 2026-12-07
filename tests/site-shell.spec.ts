@@ -60,7 +60,7 @@ test("hero leads to the live featured demo and the page links feedback and categ
   await expect(play).toHaveAttribute("href", "#experiments");
   await expect(page.locator(".hero-actions .btn")).toHaveCount(1);
   const stage = page.locator(".featured-stage");
-  await expect(page.locator(".stage-caption")).toContainText("Live demo");
+  await expect(page.locator(".stage-caption")).toContainText(/live demo/i);
   await expect(stage.locator("astro-island")).toBeVisible();
   await expect(stage.getByRole("button").first()).toBeEnabled();
   await expect(page.locator(".featured-details")).toHaveCount(0);
@@ -68,6 +68,10 @@ test("hero leads to the live featured demo and the page links feedback and categ
   const demoTop = await stage.evaluate((el) => el.getBoundingClientRect().top);
   expect(demoTop).toBeLessThan(900);
   const feedback = page.getByRole("link", { name: /Give feedback on GitHub/ });
+  await expect(feedback).toContainText("opens in a new tab");
+  await expect(feedback).toHaveClass(/btn/);
+  await expect(page.locator(".featured-links .btn")).toHaveCount(2);
+  await expect(page.locator(".experiment-tags a.chip")).toHaveCount(1);
   const href = (await feedback.getAttribute("href"))!;
   expect(href).toContain("https://github.com/fbtwitter/kraft/issues/new");
   expect(decodeURIComponent(href)).toContain(
@@ -94,17 +98,76 @@ test("mobile shows the demo before its links and keeps category browsing", async
     };
   });
   expect(order.demo).toBeLessThan(order.links);
+  expect(order.demo).toBeLessThan(1000);
   await expect(page.locator(".catalog-categories a").first()).toBeVisible();
   await page.keyboard.press("Tab");
   const skip = page.getByRole("link", { name: "Skip live demo" });
   await expect(skip).toHaveAttribute("href", "#more-title");
 });
 
-test("homepage scrolls natively without a wheel hijack", async ({ page }) => {
+test("homepage scrolls natively: no snapping, Home returns to the top", async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 1280, height: 500 });
   await page.goto("/");
+  await expect(page.locator("html")).toHaveCSS("scroll-snap-type", "none");
   await page.mouse.move(600, 300);
-  await page.mouse.wheel(0, 40);
-  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0);
-  expect(await page.evaluate(() => scrollY)).toBeLessThan(200);
+  const positions: number[] = [];
+  for (let step = 0; step < 4; step++) {
+    await page.mouse.wheel(0, 120);
+    await page.waitForTimeout(250);
+    positions.push(await page.evaluate(() => Math.round(scrollY)));
+  }
+  expect(positions[3]).toBeGreaterThan(positions[0]);
+  expect(positions.every((y, i) => i === 0 || y >= positions[i - 1]!)).toBe(
+    true,
+  );
+  await page.keyboard.press("Home");
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+});
+
+test("plotter dials redraw the hero curve and the headline stays accessible", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const path = page.locator("#plot-path");
+  const before = await path.getAttribute("d");
+  const waveA = page.locator('[data-plot="a"]');
+  await waveA.fill("5");
+  await expect(page.locator('[data-out="a"]')).toHaveText("5");
+  expect(await path.getAttribute("d")).not.toBe(before);
+  await page.locator('[data-plot="phase"]').fill("0");
+  await expect(page.locator('[data-out="phase"]')).toHaveText("0°");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName(
+    "What happens if we try this?",
+  );
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.reload();
+  await expect(path).toHaveCSS("animation-name", "none");
+});
+
+test("experiment pages keep the band, actions, demo and footer in order", async ({
+  page,
+}) => {
+  for (const width of [390, 820, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/experiments/counter");
+    const tops = await page.evaluate(() => {
+      const top = (selector: string) =>
+        document.querySelector(selector)!.getBoundingClientRect().top + scrollY;
+      return {
+        band: top(".lab-band"),
+        actions: top('nav[aria-label="Experiment actions"]'),
+        stage: top(".experiment-stage"),
+        footer: top(".ftr"),
+        hasDescription: !!document
+          .querySelector(".lab-band p")
+          ?.textContent?.trim(),
+      };
+    });
+    expect(tops.band).toBeLessThan(tops.actions);
+    expect(tops.actions).toBeLessThan(tops.stage);
+    expect(tops.stage).toBeLessThan(tops.footer);
+    expect(tops.hasDescription).toBe(true);
+  }
 });

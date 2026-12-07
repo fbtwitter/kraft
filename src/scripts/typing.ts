@@ -6,6 +6,7 @@ export function setupTyping() {
   let phrase = 0;
   let length = phrases[0].length;
   let deleting = true;
+  let rounds = 0;
   let timer = 0;
   const stop = () => {
     clearTimeout(timer);
@@ -21,9 +22,11 @@ export function setupTyping() {
     let delay = deleting ? 45 : 90;
     if (length === 0) {
       phrase = (phrase + 1) % phrases.length;
+      if (phrase === 0) rounds++;
       deleting = false;
       delay = 250;
     } else if (length === phrases[phrase].length && !deleting) {
+      if (phrase === 0 && rounds > 0) return;
       deleting = true;
       delay = 2400;
     }

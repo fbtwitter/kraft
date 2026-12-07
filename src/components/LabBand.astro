@@ -1,0 +1,104 @@
+---
+
+---
+
+<div class="lab-band">
+  <div class="wrap lab-band-inner"><slot /></div>
+  <svg
+    class="lab-band-art"
+    viewBox="-400 -400 800 800"
+    preserveAspectRatio="xMidYMid slice"
+    aria-hidden="true"
+    focusable="false"
+  >
+    <circle class="ring" r="340"></circle>
+    <circle class="gap" r="318"></circle>
+    <circle class="disc" r="300"></circle>
+    {
+      [50, 90, 130, 170, 210, 250].map((radius) => (
+        <circle class="hairline" r={radius} />
+      ))
+    }
+    <circle class="hub" r="70"></circle>
+  </svg>
+</div>
+
+<style>
+  .lab-band {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: var(--field);
+    color: var(--on-field);
+  }
+  .lab-band :global(:focus-visible) {
+    outline-color: var(--on-field);
+  }
+  .lab-band :global(.back-link),
+  .lab-band :global(.muted) {
+    color: inherit;
+  }
+  .lab-band-inner {
+    display: grid;
+    gap: 14px;
+    justify-items: start;
+    padding-block: clamp(28px, 4vw, 56px);
+  }
+  .lab-band-inner :global(p) {
+    text-wrap: pretty;
+  }
+  .lab-band-inner > :global(*) {
+    max-width: min(680px, 100%);
+  }
+  .lab-band-art {
+    position: absolute;
+    z-index: -1;
+    top: 50%;
+    right: -10%;
+    translate: 0 -50%;
+    width: min(440px, 42vw);
+    aspect-ratio: 1;
+  }
+  .ring {
+    fill: none;
+    stroke: var(--band);
+    stroke-width: 44;
+  }
+  .gap {
+    fill: var(--field);
+  }
+  .disc {
+    fill: var(--on-field);
+  }
+  .hairline {
+    fill: none;
+    stroke: var(--hairline);
+    stroke-width: 1.5;
+  }
+  .hub {
+    fill: var(--band);
+  }
+  @media (max-width: 1100px) {
+    .lab-band-art {
+      width: 32vw;
+      right: -14%;
+    }
+    .lab-band-inner > :global(*) {
+      max-width: min(680px, 56vw);
+    }
+  }
+  @media (max-width: 700px) {
+    .lab-band-inner {
+      padding-top: 84px;
+    }
+    .lab-band-inner > :global(*) {
+      max-width: 100%;
+    }
+    .lab-band-art {
+      top: -44px;
+      right: -12vw;
+      width: 36vw;
+      translate: none;
+    }
+  }
+</style>
