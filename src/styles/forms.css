@@ -82,6 +82,7 @@ textarea[aria-invalid="true"] {
   border-color: #c86464;
 }
 .field-help {
+  text-wrap: pretty;
   margin: 0;
   font-size: 0.8125rem;
   font-weight: 400;

@@ -25,7 +25,10 @@
 }
 .activity-history .activity-receipt {
   padding: 0;
-  border-radius: 6px;
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  border-radius: 0;
+  background: transparent;
 }
 .activity-receipt summary {
   padding: 16px;

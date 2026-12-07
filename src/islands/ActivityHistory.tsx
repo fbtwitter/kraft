@@ -94,6 +94,10 @@ export default function ActivityHistory() {
           <option value="failed">History unavailable</option>
         </SelectField>
       </label>
+      <p className="field-help">
+        Choose No activity or History unavailable to see the empty and failed
+        states.
+      </p>
       <div
         className="activity-filters"
         role="group"
