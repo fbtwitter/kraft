@@ -17,6 +17,7 @@ const radii = sets[(Astro.props.variant ?? 0) % sets.length]!;
       <circle class={index % 2 === 0 ? "outer" : "inner"} r={radius} />
     ))
   }
+  <path class="notch" d="M0 -40A40 40 0 0 1 40 0"></path>
 </svg>
 
 <style>
@@ -25,5 +26,25 @@ const radii = sets[(Astro.props.variant ?? 0) % sets.length]!;
   }
   .inner {
     fill: var(--ring-inner, transparent);
+  }
+  .notch {
+    fill: none;
+    stroke: var(--ring-inner, transparent);
+    stroke-width: 4;
+    stroke-linecap: round;
+    transform-box: view-box;
+    transform-origin: 50% 50%;
+    rotate: var(--ring-turn, 0deg);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .outer,
+    .inner {
+      transition: fill 240ms ease;
+    }
+    .notch {
+      transition:
+        rotate 420ms cubic-bezier(0.2, 0.7, 0.2, 1),
+        stroke 240ms ease;
+    }
   }
 </style>

@@ -135,7 +135,10 @@ test("plotter dials redraw the hero curve and the headline stays accessible", as
   const waveA = page.locator('[data-plot="a"]');
   await waveA.fill("5");
   await expect(page.locator('[data-out="a"]')).toHaveText("5");
-  expect(await path.getAttribute("d")).not.toBe(before);
+  await expect.poll(() => path.getAttribute("d")).not.toBe(before);
+  await expect
+    .poll(() => page.locator("#plot-pen").getAttribute("cx"))
+    .not.toBeNull();
   await page.locator('[data-plot="phase"]').fill("0");
   await expect(page.locator('[data-out="phase"]')).toHaveText("0°");
   await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName(
@@ -170,4 +173,39 @@ test("experiment pages keep the band, actions, demo and footer in order", async 
     expect(tops.stage).toBeLessThan(tops.footer);
     expect(tops.hasDescription).toBe(true);
   }
+});
+
+test("cards invert and turn their ring mark on hover without resizing", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  const card = page.locator(".experiment-card").first();
+  await card.scrollIntoViewIfNeeded();
+  const before = await card.boundingBox();
+  await card.hover();
+  await expect
+    .poll(() =>
+      card.evaluate((el) =>
+        getComputedStyle(el).getPropertyValue("--ring-turn"),
+      ),
+    )
+    .toBe("180deg");
+  const after = await card.boundingBox();
+  expect(after!.width).toBe(before!.width);
+  expect(after!.height).toBe(before!.height);
+});
+
+test("content below the fold fades in once and stays visible without motion", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  const cards = page.locator(".experiment-card").first();
+  await expect(cards).toHaveAttribute("data-reveal", "pending");
+  await cards.scrollIntoViewIfNeeded();
+  await expect(cards).toHaveAttribute("data-reveal", "done");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.reload();
+  await expect(page.locator("[data-reveal]")).toHaveCount(0);
 });

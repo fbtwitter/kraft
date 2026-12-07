@@ -44,6 +44,7 @@ const initialPlot = plotPath(3, 2, 90);
         }
         <circle class="hub" r="70"></circle>
         <path id="plot-path" class="plot" d={initialPlot} pathLength="1"></path>
+        <circle id="plot-pen" class="pen" cx="230" cy="0" r="11"></circle>
       </svg>
       <div class="hero-field wrap">
         <h1 id="home-title" aria-label="What happens if we try this?">
@@ -229,30 +230,68 @@ const initialPlot = plotPath(3, 2, 90);
   import { plotPath } from "../lib/plotter";
   document.addEventListener("astro:page-load", () => {
     const root = document.getElementById("homepage-sections");
-    if (root && !root.dataset.bound) {
-      root.dataset.bound = "1";
-      setupTyping();
-      const path = root.querySelector("#plot-path");
-      const dials = root.querySelectorAll<HTMLInputElement>("[data-plot]");
-      const draw = () => {
-        const value = (id: string) =>
-          Number(
-            root.querySelector<HTMLInputElement>(`[data-plot="${id}"]`)?.value,
-          );
-        dials.forEach((dial) => {
+    if (!root || root.dataset.bound) return;
+    root.dataset.bound = "1";
+    setupTyping();
+    const path = root.querySelector("#plot-path");
+    const pen = root.querySelector("#plot-pen");
+    const dials = root.querySelectorAll<HTMLInputElement>("[data-plot]");
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    const read = () => {
+      const value = (id: string) =>
+        Number(
+          root.querySelector<HTMLInputElement>(`[data-plot="${id}"]`)?.value,
+        );
+      return { a: value("a"), b: value("b"), phase: value("phase") };
+    };
+    let current = read();
+    let target = current;
+    let frame = 0;
+    const render = () => {
+      path?.setAttribute("d", plotPath(current.a, current.b, current.phase));
+      pen?.setAttribute(
+        "cx",
+        String(Math.sin((current.phase * Math.PI) / 180) * 230),
+      );
+    };
+    const step = () => {
+      const ease = 0.22;
+      current = {
+        a: current.a + (target.a - current.a) * ease,
+        b: current.b + (target.b - current.b) * ease,
+        phase: current.phase + (target.phase - current.phase) * ease,
+      };
+      const settled =
+        Math.abs(target.a - current.a) < 0.01 &&
+        Math.abs(target.b - current.b) < 0.01 &&
+        Math.abs(target.phase - current.phase) < 0.1;
+      if (settled) current = target;
+      render();
+      frame = settled ? 0 : requestAnimationFrame(step);
+    };
+    dials.forEach((dial) =>
+      dial.addEventListener("input", () => {
+        dials.forEach((item) => {
           const output = root.querySelector(
-            `[data-out="${dial.dataset.plot}"]`,
+            `[data-out="${item.dataset.plot}"]`,
           );
           if (output)
-            output.textContent = dial.value + (dial.dataset.unit ?? "");
+            output.textContent = item.value + (item.dataset.unit ?? "");
         });
-        path?.setAttribute(
-          "d",
-          plotPath(value("a"), value("b"), value("phase")),
-        );
-      };
-      dials.forEach((dial) => dial.addEventListener("input", draw));
-    }
+        target = read();
+        if (reduced.matches) {
+          current = target;
+          render();
+        } else if (!frame) {
+          frame = requestAnimationFrame(step);
+        }
+      }),
+    );
+    document.addEventListener(
+      "astro:before-swap",
+      () => cancelAnimationFrame(frame),
+      { once: true },
+    );
   });
 </script>
 <style>
@@ -319,6 +358,11 @@ const initialPlot = plotPath(3, 2, 90);
     stroke-width: 6;
     stroke-linecap: round;
     stroke-linejoin: round;
+  }
+  .pen {
+    fill: var(--curve);
+    stroke: var(--disc);
+    stroke-width: 4;
   }
   @media (prefers-reduced-motion: no-preference) {
     .plot {

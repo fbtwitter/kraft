@@ -997,3 +997,27 @@ svg.lucide {
     outline-offset: 3px;
   }
 }
+
+/* Ring marks answer hover and focus by inverting and turning, never by resizing. */
+@media (hover: hover) and (pointer: fine) {
+  .experiment-card:hover {
+    --ring-outer: var(--paper);
+    --ring-inner: var(--card-ink);
+    --ring-turn: 180deg;
+  }
+  :is(.listing-card, .paper-card):hover {
+    --ring-outer: var(--paper);
+    --ring-inner: var(--paper-ink);
+    --ring-turn: 180deg;
+  }
+}
+.experiment-card:focus-visible {
+  --ring-outer: var(--paper);
+  --ring-inner: var(--card-ink);
+  --ring-turn: 180deg;
+}
+:is(.listing-card, .paper-card):focus-visible {
+  --ring-outer: var(--paper);
+  --ring-inner: var(--paper-ink);
+  --ring-turn: 180deg;
+}
